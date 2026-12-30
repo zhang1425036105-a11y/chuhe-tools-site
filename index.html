@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电商表格助手 + 办公效率模板包｜库存、客户、记账、考勤一张表算清</title>
+<meta name="description" content="面向小商家和办公人员的表格工具：库存进销存与补货提醒、客户跟进逾期清单、收支记账汇总、考勤统计。说一句话或粘贴数据，自动生成带公式的表格，不用学 Excel 公式。">
+<style>
+  :root{
+    --ink:#1a2233; --muted:#5b6577; --bg:#f7f8fb; --card:#ffffff;
+    --brand:#2563eb; --brand-dark:#1d4ed8; --accent:#f59e0b;
+    --ok:#16a34a; --warn:#dc2626; --line:#e5e8f0; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+       color:var(--ink);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+         border-bottom:1px solid var(--line);z-index:10}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:58px}
+  .logo{font-weight:800;font-size:18px}
+  .logo span{color:var(--brand)}
+  .nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:18px}
+  .nav a:hover{color:var(--brand)}
+  .nav .cta{background:var(--brand);color:#fff;padding:8px 16px;border-radius:999px;font-weight:600}
+  .nav .cta:hover{background:var(--brand-dark);color:#fff}
+  @media(max-width:640px){.nav a:not(.cta){display:none}}
+  .hero{padding:64px 0 48px;text-align:center;
+        background:linear-gradient(180deg,#eaf1fe 0%,var(--bg) 100%)}
+  .hero .tag{display:inline-block;background:#fff;border:1px solid var(--line);color:var(--brand);
+             font-size:13px;font-weight:600;padding:4px 14px;border-radius:999px;margin-bottom:18px}
+  .hero h1{font-size:clamp(28px,5.2vw,44px);line-height:1.25;font-weight:800}
+  .hero h1 em{font-style:normal;color:var(--brand)}
+  .hero p{color:var(--muted);font-size:clamp(15px,2.4vw,18px);max-width:640px;margin:18px auto 28px}
+  .btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;
+       padding:14px 34px;border-radius:999px;font-size:17px;box-shadow:0 8px 20px rgba(37,99,235,.28)}
+  .btn:hover{background:var(--brand-dark)}
+  .btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand);box-shadow:none;margin-left:10px}
+  @media(max-width:520px){.btn{display:block;margin:0 auto 12px;max-width:320px}.btn.ghost{margin-left:auto}}
+  .hero .note{font-size:13px;color:var(--muted);margin-top:14px}
+  section{padding:52px 0}
+  h2{font-size:clamp(22px,3.6vw,30px);text-align:center;font-weight:800;margin-bottom:10px}
+  .sub{text-align:center;color:var(--muted);max-width:620px;margin:0 auto 34px;font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 20px}
+  .card .ico{font-size:30px;margin-bottom:10px}
+  .card h3{font-size:17px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:14px}
+  .card .ex{margin-top:12px;background:#f3f6fd;border-radius:10px;padding:10px 12px;font-size:13px;color:#33415e}
+  .demo{background:#0f1b33;color:#dbe6fb;border-radius:var(--radius);padding:26px 22px;overflow-x:auto}
+  .demo h3{color:#fff;font-size:16px;margin-bottom:14px}
+  .demo table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+  .demo th,.demo td{padding:9px 10px;border-bottom:1px solid #26365a;text-align:left;white-space:nowrap}
+  .demo th{color:#93b4f5;font-weight:600}
+  .badge{display:inline-block;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:700}
+  .b-warn{background:#fef3c7;color:#92400e}.b-bad{background:#fee2e2;color:#991b1b}.b-ok{background:#dcfce7;color:#166534}
+  .demo .cap{font-size:12px;color:#7d90b8;margin-top:12px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;text-align:center}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 18px}
+  .step .n{width:36px;height:36px;line-height:36px;border-radius:50%;background:var(--brand);color:#fff;
+           font-weight:800;margin:0 auto 12px}
+  .step p{color:var(--muted);font-size:14px}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;align-items:stretch}
+  .plan{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:28px 24px;
+        display:flex;flex-direction:column;position:relative}
+  .plan.hot{border-color:var(--brand);box-shadow:0 12px 30px rgba(37,99,235,.14)}
+  .plan .flag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--accent);
+              color:#fff;font-size:12px;font-weight:800;padding:3px 14px;border-radius:999px;white-space:nowrap}
+  .plan h3{font-size:17px}
+  .plan .desc{color:var(--muted);font-size:13.5px;margin:6px 0 16px;min-height:44px}
+  .price{font-size:36px;font-weight:800}
+  .price small{font-size:14px;color:var(--muted);font-weight:500}
+  .plan ul{list-style:none;margin:18px 0 24px;font-size:14px;color:#374151;flex:1}
+  .plan li{padding:5px 0 5px 24px;position:relative}
+  .plan li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:800}
+  .plan .btn{text-align:center;padding:12px 20px;font-size:15px}
+  .plan .btn.ghost{margin-left:0}
+  .faq{max-width:760px;margin:0 auto}
+  .faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;
+               padding:16px 20px;margin-bottom:12px}
+  .faq summary{font-weight:700;cursor:pointer;font-size:15.5px}
+  .faq p{color:var(--muted);font-size:14.5px;margin-top:10px}
+  .final{background:linear-gradient(135deg,#2563eb,#1e40af);color:#fff;text-align:center;border-radius:20px;
+         padding:48px 24px;margin-bottom:56px}
+  .final h2{color:#fff}
+  .final p{color:#c7d8fb;margin:10px auto 26px;max-width:520px;font-size:15px}
+  .final .btn{background:#fff;color:var(--brand-dark);box-shadow:none}
+  footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:13px;text-align:center}
+  footer p{margin:4px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo">电商<span>表格助手</span></div>
+    <nav>
+      <a href="#features">功能</a>
+      <a href="#demo">示例</a>
+      <a href="#pricing">价格</a>
+      <a href="#services">代做服务</a>
+      <a href="#faq">常见问题</a>
+      <a class="cta" href="#pricing">立即购买</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="tag">小商家 · 个体经营 · 办公人员</span>
+    <h1>库存、客户、记账、考勤<br><em>一张表算清，不用学公式</em></h1>
+    <p>说一句话或粘贴原始数据，自动生成带公式的表格：库存不足提醒补货、客户逾期列成清单、收支自动汇总、考勤自动算出勤率。输出可直接复制进 Excel / WPS。</p>
+    <a class="btn" href="#pricing">¥9.9/月 开始使用</a>
+    <a class="btn ghost" href="#demo">先看示例</a>
+    <p class="note">原创工具 · 订阅期间不限次生成 · 字段可按你的品类调整</p>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>四本账，一次管好</h2>
+    <p class="sub">开网店、实体小店、做批发零售的，库存和客户这两本账最容易乱。这个工具就是帮你把账算清、把提醒列出来。</p>
+    <div class="grid">
+      <div class="card">
+        <div class="ico">📦</div>
+        <h3>库存进销存（主打）</h3>
+        <p>期初 + 进货 − 卖出，当前库存自动算；到安全库存线提醒补货，出库超过库存标红提示核对。</p>
+        <div class="ex">「抽纸期初50、进货100、卖了130，安全库存20」→ 当前库存 20，已到补货线</div>
+      </div>
+      <div class="card">
+        <div class="ico">🤝</div>
+        <h3>客户跟进提醒（主打）</h3>
+        <p>按逾期天数排序：谁已逾期、谁 3 天内要跟进、在谈金额一共多少，一眼看清。已成交自动不提醒。</p>
+        <div class="ex">「这几个客户谁该跟进了」→ 逾期名单 + 在谈预计金额汇总</div>
+      </div>
+      <div class="card">
+        <div class="ico">🧾</div>
+        <h3>收支记账汇总</h3>
+        <p>营业收入、进货、运费、平台佣金、房租分类汇总，算出结余和支出占比，月底对账先摸清大头。</p>
+        <div class="ex">「汇总这个月店铺收支」→ 分类汇总表 + 结余 + 储蓄率</div>
+      </div>
+      <div class="card">
+        <div class="ico">🗓️</div>
+        <h3>店员考勤统计</h3>
+        <p>√出勤、迟、早、假、休、出差，符号填进去，出勤/迟到/请假天数和出勤率自动算。</p>
+        <div class="ex">「统计店员这个月考勤」→ 每人天数 + 出勤率</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo" style="padding-top:0">
+  <div class="wrap">
+    <h2>长这样：粘贴数据，直接出表</h2>
+    <p class="sub">不用自己逐个加减，缺货和补货清单按紧急程度排好。</p>
+    <div class="demo">
+      <h3>库存总览（示例）</h3>
+      <table>
+        <tr><th>商品</th><th>期初</th><th>进货</th><th>卖出</th><th>当前库存</th><th>安全库存</th><th>状态</th></tr>
+        <tr><td>抽纸（提）</td><td>50</td><td>100</td><td>130</td><td><strong>20</strong></td><td>20</td><td><span class="badge b-warn">库存不足，建议补货</span></td></tr>
+        <tr><td>洗衣液（瓶）</td><td>10</td><td>0</td><td>12</td><td><strong>-2</strong></td><td>5</td><td><span class="badge b-bad">缺货，出库超库存请核对</span></td></tr>
+        <tr><td>洗手液（瓶）</td><td>80</td><td>60</td><td>45</td><td><strong>95</strong></td><td>30</td><td><span class="badge b-ok">正常</span></td></tr>
+      </table>
+      <p class="cap">示例数据，仅作演示。实际使用时粘贴你自己的数据即可，输出可直接复制进 Excel / WPS。</p>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>三步用起来</h2>
+    <p class="sub">不用装软件，不用学公式。</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>说需求或贴数据</h3><p>一句话描述，或把原始记录整段粘贴进来。</p></div>
+      <div class="step"><div class="n">2</div><h3>自动生成表格</h3><p>汇总、提醒清单、关键公式一次给齐，数字可复核。</p></div>
+      <div class="step"><div class="n">3</div><h3>复制进 Excel/WPS</h3><p>黄色格填数据，其余自动计算；字段可按行业调整。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="padding-top:0">
+  <div class="wrap">
+    <h2>价格</h2>
+    <p class="sub">先低价跑起来，用顺手了再说。所有方案均为原创产品，仅供购买者自用，请勿转售。</p>
+    <div class="plans">
+      <div class="plan hot">
+        <span class="flag">推荐</span>
+        <h3>电商表格助手 · 订阅版</h3>
+        <p class="desc">对话式技能：说一句话或粘贴数据，生成库存、客户、记账、考勤表格与提醒。</p>
+        <div class="price">¥9.9<small> /月</small></div>
+        <ul>
+          <li>订阅期间不限次生成</li>
+          <li>四类能力全开：库存 / 客户 / 记账 / 考勤</li>
+          <li>输出可复制进 Excel / WPS，附公式说明</li>
+          <li>字段可按你的品类调整</li>
+        </ul>
+        <!-- 购买链接占位：Coze/TRAE 技能商店上架后把 href 换成技能页链接 -->
+        <a class="btn" href="#" data-buy="coze-subscribe">去技能商店订阅</a>
+      </div>
+      <div class="plan">
+        <h3>电商表格助手 · 买断版</h3>
+        <p class="desc">一次付清，长期使用。适合已经确定要长期用表格管店的商家。</p>
+        <div class="price">¥29<small> 一次买断</small></div>
+        <ul>
+          <li>买断后不限次生成</li>
+          <li>四类能力全开：库存 / 客户 / 记账 / 考勤</li>
+          <li>输出可复制进 Excel / WPS，附公式说明</li>
+          <li>字段可按你的品类调整</li>
+        </ul>
+        <!-- 购买链接占位：Coze/TRAE 技能商店上架后把 href 换成技能页链接 -->
+        <a class="btn ghost" href="#" data-buy="coze-buyout">去技能商店买断</a>
+      </div>
+      <div class="plan">
+        <h3>办公效率模板包 · Excel 版</h3>
+        <p class="desc">4 个带公式的 Excel 模板文件 + 使用说明，下载到本地离线用。</p>
+        <div class="price">¥29.9<small> 电子版</small></div>
+        <ul>
+          <li>收支记账：月度汇总 + 储蓄率</li>
+          <li>库存进销存：库存不足自动提醒</li>
+          <li>客户跟进：逾期自动标红</li>
+          <li>考勤统计：出勤率自动算</li>
+          <li>Excel / WPS / LibreOffice 都能用</li>
+        </ul>
+        <!-- 购买链接占位：闲鱼/店铺链接确定后把 href 换成商品页链接 -->
+        <a class="btn ghost" href="#" data-buy="template-pack">购买模板包</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services" style="padding-top:0">
+  <div class="wrap">
+    <h2>不会做？直接代做，固定价</h2>
+    <p class="sub">模板和技能解决不了的，交给我做成成品：明码标价、先说清交付什么，付款后按约定交付。复杂需求先沟通确认范围和价格，再付款。</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>表格代做</h3>
+        <p class="desc">把你的原始数据做成带公式的成品表：库存、记账、客户、考勤、报价单等。</p>
+        <div class="price">¥99<small> 起 / 单</small></div>
+        <ul>
+          <li>交付：Excel/WPS 成品文件 + 使用说明</li>
+          <li>公式自动算，黄色格填数据即可</li>
+          <li>含一次小调整（字段/格式）</li>
+          <li>付款后交付，交付时间下单前确认</li>
+        </ul>
+        <!-- 购买链接占位：服务商品上架后把 href 换成商品页链接 -->
+        <a class="btn ghost" href="#" data-buy="service-table">下单表格代做</a>
+      </div>
+      <div class="plan hot">
+        <span class="flag">省时</span>
+        <h3>报表自动化</h3>
+        <p class="desc">每天/每周要重复整理的报表，做成一键汇总：贴数据出日报、周报、利润表。</p>
+        <div class="price">¥499<small> 起 / 单</small></div>
+        <ul>
+          <li>交付：自动化模板 + 操作说明</li>
+          <li>多表合并、分类汇总、异常标红</li>
+          <li>用你的真实数据结构调通再交付</li>
+          <li>付款后交付，交付时间下单前确认</li>
+        </ul>
+        <!-- 购买链接占位：服务商品上架后把 href 换成商品页链接 -->
+        <a class="btn" href="#" data-buy="service-report">下单报表自动化</a>
+      </div>
+      <div class="plan">
+        <h3>智能体定制</h3>
+        <p class="desc">给店铺/团队定做一个 AI 助手：客服话术、文案生成、数据整理等单一场景。</p>
+        <div class="price">¥899<small> 起 / 单</small></div>
+        <ul>
+          <li>交付：可用的智能体 + 使用说明</li>
+          <li>按你的业务资料和话术调教</li>
+          <li>含测试用例，验收标准下单前说清</li>
+          <li>付款后交付，交付时间下单前确认</li>
+        </ul>
+        <!-- 购买链接占位：服务商品上架后把 href 换成商品页链接 -->
+        <a class="btn ghost" href="#" data-buy="service-agent">下单智能体定制</a>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:20px">说明：页面示例均为示例数据，仅作演示；代做只处理你提供的数据，不代做账、不提供财务审计/税务/法律意见。超出起价范围的复杂需求，会先报价确认，不确认不收费。</p>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap">
+    <h2>常见问题</h2>
+    <p class="sub"></p>
+    <div class="faq">
+      <details>
+        <summary>我不会 Excel 公式，能用吗？</summary>
+        <p>能。技能版只要说一句话或粘贴数据；模板包黄色格子填数据、其余自动计算，带下拉选择，附使用说明。不需要自己写公式。</p>
+      </details>
+      <details>
+        <summary>技能版和模板包有什么区别？</summary>
+        <p>技能版是在线对话生成：贴数据出表格和提醒，订阅期间不限次。模板包是 4 个 Excel 文件下载到本地，离线填、自动汇总。两个是同一套逻辑的两种交付形态，按习惯选一个即可。</p>
+      </details>
+      <details>
+        <summary>字段能按我的行业改吗？</summary>
+        <p>可以。技能版生成时说明你的品类即可调整字段；模板包示例行可直接改成自己的数据，新增行把上一行公式向下复制。</p>
+      </details>
+      <details>
+        <summary>数据准不准？会不会算错？</summary>
+        <p>所有数字来自你输入的数据或由输入计算，关键算式可复核；数据有明显错误（负数、编号对不上等）会先指出请你确认。本工具做经营数据整理与汇总，不提供财务审计、税务申报或法律意见，重要金额请复核原始凭证。</p>
+      </details>
+      <details>
+        <summary>买了之后怎么交付？</summary>
+        <p>技能版在技能商店订阅/买断后直接在线使用；模板包为电子版文件，拍下后发送文件。购买入口见上方价格区按钮。</p>
+      </details>
+      <details>
+        <summary>代做服务怎么下单、怎么交付？</summary>
+        <p>先沟通需求和交付标准，确认范围与价格后付款，付款后按约定时间交付成品文件和使用说明。起价对应常规单表/单场景，复杂需求先报价、不确认不收费。</p>
+      </details>
+      <details>
+        <summary>可以转售或分享给别人吗？</summary>
+        <p>不可以。本产品为原创制作，仅供购买者自用，请勿转售或分享原文件。</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="final">
+    <h2>这个月到底赚没赚？先算清再说</h2>
+    <p>¥9.9/月，不限次生成。库存别卖爆了才发现没货，客户别跟丢了才想起来。</p>
+    <a class="btn" href="#pricing">查看价格</a>
+  </div>
+</div>
+
+
+<section id="waffo-pricing"><div class="wrap">
+<h2>Ecommerce Profit Template Packs (English)</h2>
+<p class="sub">One-time payment in USD, instant download, no subscription. For Shopify, Etsy, eBay, Amazon and independent store sellers.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px">
+<div class="plan"><h3>Starter</h3><p class="desc">4 Excel templates: Product Profit Calculator, Ad ROI Daily Tracker, Product Scoring Sheet, Returns Analysis, plus README.</p>
+<p style="font-size:30px;font-weight:800">$19 <small style="font-size:14px;color:var(--muted)">USD one-time</small></p>
+<ul><li>Instant download (.zip)</li><li>Excel / Google Sheets / LibreOffice</li><li>No subscription, no recurring charges</li></ul></div>
+<div class="plan hot"><h3>Pro</h3><p class="desc">Everything in Starter, plus Inventory Tracker and Customer Follow-Up (6 templates + README).</p>
+<p style="font-size:30px;font-weight:800">$29 <small style="font-size:14px;color:var(--muted)">USD one-time</small></p>
+<ul><li>Instant download (.zip)</li><li>Excel / Google Sheets / LibreOffice</li><li>No subscription, no recurring charges</li></ul></div>
+</div>
+<p class="sub" style="margin-top:22px">Full details: <a href="/pricing">Pricing page</a> · Support: <a href="mailto:zhang1425036105@gmail.com">zhang1425036105@gmail.com</a></p>
+</div></section>
+
+<footer>
+  <div class="wrap">
+    <p>电商表格助手 · 办公效率模板包 —— 原创数字产品，仅供购买者自用，请勿转售。</p>
+    <p>本工具做表格整理与汇总，不提供财务审计、税务申报或法律意见；重要数据请自行复核。</p>
+<p><a href="/pricing">Pricing</a> · <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/refund">Refund Policy</a></p>
+    <p>Support: <a href="mailto:zhang1425036105@gmail.com">zhang1425036105@gmail.com</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
